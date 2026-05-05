@@ -7,7 +7,13 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        // Montserrat is the app-wide typeface, loaded via next/font in
+        // src/app/layout.tsx as the --font-montserrat CSS variable. We point
+        // Tailwind's `font-sans` at it so any component using `font-sans`
+        // (HomeDashboard etc.) matches the body default — previously this was
+        // Inter, which was never actually loaded, so those subtrees fell back
+        // to system-ui (SF/Segoe UI) and looked different from the modal.
+        sans: ['var(--font-montserrat)', 'Montserrat', 'system-ui', 'sans-serif'],
         dm: ['DM Sans', 'sans-serif'],
       },
       colors: {

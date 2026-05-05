@@ -5,10 +5,10 @@ export default function Promotions() {
     <section className="w-full">
       <h2 className="text-[18px] font-semibold text-[#1e232e] mb-4">Promotions</h2>
       <div className="bg-white rounded-xl border border-[#eaedf6] overflow-hidden">
-        <div className="flex items-center gap-6 p-6">
-          {/* Thumbnail placeholder */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-6">
+          {/* Thumbnail — full-width on mobile, fixed-size beside content on desktop. */}
           <div
-            className="w-[180px] h-[120px] rounded-lg flex-shrink-0"
+            className="w-full h-[120px] sm:w-[180px] sm:h-[120px] rounded-lg flex-shrink-0"
             style={{
               background:
                 'linear-gradient(135deg, #f59f3a 0%, #ec5b8c 50%, #1d5ed8 100%)',

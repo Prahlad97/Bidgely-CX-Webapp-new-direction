@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { Montserrat } from 'next/font/google';
 import './globals.css';
+import Rail from '@/components/nav/Rail';
+import BottomNav from '@/components/nav/BottomNav';
+import AssistantFab from '@/components/nav/AssistantFab';
 
 // Montserrat is the report-system typeface, loaded via next/font so the
 // weights we actually use (Regular 400 / Medium 500 / SemiBold 600 / Bold 700)
@@ -33,7 +36,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         element's attributes — children still hydrate normally and any genuine
         mismatches deeper in the tree will still surface.
       */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <Rail />
+        <BottomNav />
+        <AssistantFab />
+      </body>
     </html>
   );
 }

@@ -2,6 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Nav offsets ───────────────────────────────────────────────────────────
+   Desktop (≥ md / 768px): the left Rail occupies 56px of the viewport.
+   Body shifts right by 56px so page content sits clear of the rail.
+   When the rail expands to 240px on hover, it overlays content rather than
+   pushing it (no reflow), so we don't animate body padding.
+
+   Mobile (< md): no rail. Instead, the BottomNav (64px) sits at the bottom.
+   Body shifts up by 64px so page content sits clear of the bar.
+
+   Both rules use the same direction-of-offset axis the user is reading on,
+   keeping content always-visible regardless of breakpoint. */
+@media (min-width: 768px) {
+  body {
+    padding-left: 56px;
+  }
+}
+@media (max-width: 767.98px) {
+  body {
+    padding-bottom: 64px;
+  }
+  /* Chat surfaces hide BottomNav (and the FAB on /chat) — strip the
+     reserved bottom gutter so the chat truly fills the viewport.
+     :has() is widely supported in modern browsers (Chrome 105+, Safari
+     15.4+, Firefox 121+); the worst case in a non-supporting browser is
+     a 64px margin at the bottom of /chat, which is the current behavior. */
+  body:has(.chat-page) {
+    padding-bottom: 0;
+  }
+}
+
 /* ─── Root tokens (ported from original HTML) ───────────────────────────────── */
 :root {
   --primary: #1d5ed8;
@@ -655,12 +685,12 @@ button { font-family: inherit; }
   overscroll-behavior: contain;
 }
 
-/* Modal chat surface — remove the modal-wide top divider under the header
-   and the divider above the input, so the chat side reads as one
-   continuous surface. Scoped to the modal so a standalone chat would still
-   keep its strokes if reused elsewhere. */
-#energy-assistant-modal #header { border-bottom: none; }
-#energy-assistant-modal #chat-input-bar { border-top: none; }
+/* Chat-page surfaces — drop the divider under the header and above the
+   input so the chat side reads as one continuous white surface. Scoped to
+   the chat-page wrapper so the same Header reused elsewhere keeps its
+   strokes. */
+.chat-page #header { border-bottom: none; }
+.chat-page #chat-input-bar { border-top: none; }
 
 .right-panel-body::-webkit-scrollbar { width: 4px; }
 .right-panel-body::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
@@ -741,84 +771,22 @@ button { font-family: inherit; }
 .sr-badge.info { background: var(--sr-primary-light); color: var(--sr-primary); }
 
 /* ============================================================
-   Energy Assistant Modal — fullscreen popup wrapping ChatContainer
-   Slides up from the bottom; ✕ closes; chat state persists.
+   Chat page — full-route assistant surface (replaced the old modal).
+   Layout: chat-specific Header on top, ChatContainer's #app fills the
+   remaining viewport height. Scoped to .chat-page so the same building
+   blocks could be reused elsewhere without inheriting these resets.
    ============================================================ */
-#energy-assistant-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: #ffffff;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  /* Will-change hints help smooth the animation on weaker GPUs */
-  will-change: transform, clip-path, opacity;
-}
 
-/* Slide variant — translateY from below the viewport */
-#energy-assistant-modal.slide {
-  transform: translateY(100%);
-  opacity: 0;
-  transition:
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 240ms ease;
-}
-#energy-assistant-modal.slide.open {
-  transform: translateY(0);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* Morph variant — clip-path expanding from a source rect (the home widget) */
-#energy-assistant-modal.morph {
-  transform: none;
-  opacity: 1;
-  clip-path: inset(
-    var(--ea-from-top, 100%)
-    var(--ea-from-right, 0px)
-    var(--ea-from-bottom, 0px)
-    var(--ea-from-left, 0px)
-    round var(--ea-from-radius, 16px)
-  );
-  transition: clip-path 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-#energy-assistant-modal.morph.open {
-  clip-path: inset(0px 0px 0px 0px round 0px);
-  pointer-events: auto;
-}
-
-#energy-assistant-modal .ea-modal-inner {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* The inner ChatContainer #app is already flex column, just ensure it fills */
-#energy-assistant-modal #app {
+/* The wrapper is `flex h-screen flex-col` with Header on top; the chat
+   surface (#app) needs to fill the remaining space rather than its own
+   100vh, so we override its height inside .chat-page. */
+.chat-page #app {
   height: 100%;
 }
 
-/* Icon-only variant of .header-btn used for the modal close button —
-   sits inline with the other header actions (Chat History, New Chat). */
+/* Icon-only variant of .header-btn (still used for the close button). */
 .header-btn-icon { padding: 8px; }
 .header-btn-icon svg { width: 16px; height: 16px; }
-
-@media (prefers-reduced-motion: reduce) {
-  #energy-assistant-modal.slide,
-  #energy-assistant-modal.morph {
-    transition: opacity 150ms ease;
-    transform: none;
-    clip-path: none;
-    opacity: 0;
-  }
-  #energy-assistant-modal.slide.open,
-  #energy-assistant-modal.morph.open {
-    opacity: 1;
-  }
-}
 
 /* ============================================================
    Home Assistant Widget — embedded entry point on the home page.
@@ -832,3 +800,13 @@ button { font-family: inherit; }
   padding: 80px 0 56px;
 }
 .home-assistant-widget .welcome-center { max-width: 720px; }
+
+/* ─── FAQ rich-text paragraphs ────────────────────────────────────────────
+   The FAQ content uses dangerouslySetInnerHTML for inline <a>, <b>, <ul>.
+   Tailwind Preflight strips default styling, so restore the bits we use. */
+.faq-para a { color: #1d6cdb; text-decoration: underline; }
+.faq-para a:hover { text-decoration: none; }
+.faq-para b, .faq-para strong { font-weight: 600; color: #2E384D; }
+.faq-para ul { list-style: disc; margin: 8px 0; padding-left: 20px; }
+.faq-para ol { list-style: decimal; margin: 8px 0; padding-left: 20px; }
+.faq-para li { margin-bottom: 2px; }

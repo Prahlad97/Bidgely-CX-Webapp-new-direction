@@ -2,41 +2,28 @@
 
 // HomeAssistantWidget — embedded entry point on the Home dashboard.
 //
-// Renders the same AssistantPrompt block that the modal's WelcomeScreen uses,
-// so the visuals are identical. No card chrome — sits directly on the
-// dashboard background, the same way the popup welcome sits directly on the
-// modal's white background.
+// Renders the same AssistantPrompt block that /chat's WelcomeScreen uses, so
+// the visuals are identical between the home hero and the assistant page.
 //
-// On send, captures the widget's bounding rect, opens the modal with that rect
-// as the morph origin, and dispatches the chat input. The modal opens already
-// showing the user's message + the AI's typing indicator, so the conversation
-// transitions seamlessly from this surface into the popup.
+// On send, navigates to /chat with the user's prompt as a query param. The
+// /chat page picks up the seed prompt on mount and dispatches it through
+// useSendChat — so the conversation starts with the user's message + the
+// AI's typing indicator already in place, just like before. The previous
+// modal-morph animation is gone (the modal is gone), but the seamless
+// hand-off from this surface into /chat is preserved.
 
 import { useRef } from 'react';
-import { useChatStore } from '@/lib/chat/store';
+import { useRouter } from 'next/navigation';
 import AssistantPrompt from '@/components/chat/AssistantPrompt';
-import { useSendChat } from '@/lib/chat/useSendChat';
 
 export default function HomeAssistantWidget() {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const openModal = useChatStore((s) => s.openModal);
-  const send = useSendChat();
+  const router = useRouter();
 
   function handleSend(text: string) {
-    const card = wrapperRef.current;
-    const rect = card?.getBoundingClientRect();
-    if (rect) {
-      openModal({
-        top: rect.top,
-        right: window.innerWidth - rect.right,
-        bottom: window.innerHeight - rect.bottom,
-        left: rect.left,
-        radius: 0,
-      });
-    } else {
-      openModal();
-    }
-    send(text);
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    router.push(`/chat?q=${encodeURIComponent(trimmed)}`);
   }
 
   return (

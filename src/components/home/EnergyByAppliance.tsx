@@ -49,8 +49,8 @@ export default function EnergyByAppliance() {
         </button>
       </div>
 
-      <div className="flex items-center gap-6 mt-4 flex-1">
-        <div className="relative w-[180px] h-[180px] flex-shrink-0">
+      <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6 mt-4 flex-1">
+        <div className="relative w-[160px] h-[160px] sm:w-[180px] sm:h-[180px] flex-shrink-0">
           <Doughnut
             data={data}
             options={{
@@ -65,7 +65,7 @@ export default function EnergyByAppliance() {
           </div>
         </div>
 
-        <ul className="flex-1 space-y-2.5">
+        <ul className="flex-1 w-full space-y-2.5">
           {slices.map((s) => (
             <li key={s.label} className="flex items-baseline gap-2 text-[13px]">
               <span
@@ -95,11 +95,11 @@ export default function EnergyByAppliance() {
         therefore may be different than your total bill amount.
       </p>
 
-      <div className="flex items-center justify-between mt-4 -mx-6 -mb-6 px-6 py-3 bg-[#f4f6fa] rounded-b-xl border-t border-[#eaedf6]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-4 -mx-6 -mb-6 px-6 py-3 bg-[#f4f6fa] rounded-b-xl border-t border-[#eaedf6]">
         <span className="text-[12px] text-[#616f89]">Seeing incorrect data?</span>
         <button
           type="button"
-          className="h-8 px-3 rounded-md border border-[#1d6cdb] text-[#1d6cdb] text-[12px] font-medium hover:bg-[#dbe7fe] transition-colors"
+          className="h-8 px-3 rounded-md border border-[#1d6cdb] text-[#1d6cdb] text-[12px] font-medium hover:bg-[#dbe7fe] transition-colors w-full sm:w-auto"
         >
           Personalize your home profile
         </button>

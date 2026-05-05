@@ -69,13 +69,13 @@ interface Props {
 export default function AssistantPrompt({ onSend, showAccountInfo = false }: Props) {
   const [inputValue, setInputValue] = useState('');
   const [activeChip, setActiveChip] = useState<ChipKey | null>(null);
-  const [greeting, setGreeting] = useState('Good day');
+  // Compute greeting inline at render time. Server and client both run this
+  // and, on a local prototype, share a timezone so they produce the same
+  // string — no hydration mismatch, no flash. suppressHydrationWarning on
+  // the <span> covers the edge case where server/client clocks straddle a
+  // boundary (e.g. server says "Good morning", client crosses into noon).
+  const greeting = getGreeting();
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  // Time-of-day greeting (client-only to avoid hydration mismatch)
-  useEffect(() => {
-    setGreeting(getGreeting());
-  }, []);
 
   // Close the suggestion dropdown when clicking outside the input wrapper or chips
   useEffect(() => {
@@ -133,7 +133,7 @@ export default function AssistantPrompt({ onSend, showAccountInfo = false }: Pro
           <path d="M15.9996 1.45459L19.6359 12.3637L30.545 16L19.6359 19.6364L15.9996 30.5455L12.3632 19.6364L1.4541 16L12.3632 12.3637L15.9996 1.45459Z" fill="url(#ea-sparkle-gradient)" />
           <path d="M26.1814 4.36368L27.6359 8.00004L31.2723 9.45459L27.6359 10.9091L26.1814 14.5455L24.7268 10.9091L21.0905 9.45459L24.7268 8.00004L26.1814 4.36368Z" fill="url(#ea-sparkle-gradient)" />
         </svg>
-        <span>{greeting}, Alex</span>
+        <span suppressHydrationWarning>{greeting}, Alex</span>
       </h1>
 
       <div className="input-section">
